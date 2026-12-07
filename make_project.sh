@@ -1,5 +1,6 @@
+
 #!/bin/bash
-# Gera o projeto Android a partir do index.html (na mesma pasta deste script)
+# Gera o projeto Android a partir do index.html
 set -e
 ROOT="$(pwd)"
 P="$ROOT/TheCavesVR"
@@ -30,7 +31,9 @@ dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_P
 rootProject.name = "TheCavesVR"
 include ":app"
 __FIM_3__
+
 mkdir -p "$P/app"
+
 cat > "$P/app/build.gradle" <<'__FIM_4__'
 plugins { id 'com.android.application' }
 
@@ -45,30 +48,37 @@ android {
         versionCode 1
         versionName "1.0"
     }
+
     buildTypes {
         release {
             minifyEnabled false
-            // Para publicar: configure signingConfigs (veja README)
         }
     }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-    // Não comprimir os assets (o HTML tem ~650 KB; carrega mais rápido)
+
     androidResources { noCompress 'html', 'js' }
 }
 
 dependencies {
     implementation 'androidx.webkit:webkit:1.11.0'
-    implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation('androidx.appcompat:appcompat:1.7.0') {
+        exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk7'
+        exclude group: 'org.jetbrains.kotlin', module: 'kotlin-stdlib-jdk8'
+    }
 }
 __FIM_4__
-mkdir -p "$P/app"
-cat > "$P/app/proguard-rules.pro" <<'__FIM_5__'
 
+mkdir -p "$P/app"
+
+cat > "$P/app/proguard-rules.pro" <<'__FIM_5__'
 __FIM_5__
+
 mkdir -p "$P/app/src/main"
+
 cat > "$P/app/src/main/AndroidManifest.xml" <<'__FIM_6__'
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
@@ -102,7 +112,9 @@ cat > "$P/app/src/main/AndroidManifest.xml" <<'__FIM_6__'
     </application>
 </manifest>
 __FIM_6__
+
 mkdir -p "$P/app/src/main/java/com/gilla/thecavesvr"
+
 cat > "$P/app/src/main/java/com/gilla/thecavesvr/MainActivity.java" <<'__FIM_7__'
 package com.gilla.thecavesvr;
 
@@ -151,8 +163,8 @@ public class MainActivity extends AppCompatActivity {
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);                    // localStorage (chapéu, FOV)
-        s.setMediaPlaybackRequiresUserGesture(false);    // áudio WebAudio
+        s.setDomStorageEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
@@ -175,11 +187,6 @@ public class MainActivity extends AppCompatActivity {
         web.loadUrl(START_URL);
     }
 
-    /**
-     * Se você colocar three.min.js / peerjs.min.js em app/src/main/assets/libs/,
-     * as chamadas de CDN do HTML são servidas daqui (funciona offline).
-     * Sem os arquivos, cai para a internet normalmente.
-     */
     private WebResourceResponse offlineLib(String url) {
         String name = null;
         if (url.contains("three.js/r128/three.min.js")) name = "libs/three.min.js";
@@ -211,7 +218,6 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     public void onBackPressed() {
-        // Evita sair sem querer durante o jogo: minimiza em vez de fechar
         moveTaskToBack(true);
     }
 
@@ -222,14 +228,18 @@ public class MainActivity extends AppCompatActivity {
     }
 }
 __FIM_7__
+
 mkdir -p "$P/app/src/main/assets/libs"
+
 cat > "$P/app/src/main/assets/libs/LEIA-ME.txt" <<'__FIM_8__'
 OPCIONAL (modo offline): coloque aqui
-  three.min.js   (three.js r128: https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js)
-  peerjs.min.js  (https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js)
-O app serve esses arquivos no lugar do CDN automaticamente. Multiplayer online ainda precisa de internet.
+  three.min.js
+  peerjs.min.js
+O app serve esses arquivos no lugar do CDN automaticamente.
 __FIM_8__
+
 mkdir -p "$P/app/src/main/res/mipmap-anydpi-v26"
+
 cat > "$P/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml" <<'__FIM_9__'
 <?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
@@ -237,11 +247,13 @@ cat > "$P/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml" <<'__FIM_9__'
     <foreground android:drawable="@drawable/ic_fg"/>
 </adaptive-icon>
 __FIM_9__
+
 mkdir -p "$P/app/src/main/res/values"
+
 cat > "$P/app/src/main/res/values/strings.xml" <<'__FIM_10__'
 <resources><string name="app_name">The Caves VR</string></resources>
 __FIM_10__
-mkdir -p "$P/app/src/main/res/values"
+
 cat > "$P/app/src/main/res/values/themes.xml" <<'__FIM_11__'
 <resources>
     <style name="Theme.Game" parent="Theme.AppCompat.NoActionBar">
@@ -253,13 +265,15 @@ cat > "$P/app/src/main/res/values/themes.xml" <<'__FIM_11__'
     </style>
 </resources>
 __FIM_11__
+
 mkdir -p "$P/app/src/main/res/drawable"
+
 cat > "$P/app/src/main/res/drawable/ic_bg.xml" <<'__FIM_12__'
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <path android:fillColor="#0B0E14" android:pathData="M0,0h108v108h-108z"/>
 </vector>
 __FIM_12__
-mkdir -p "$P/app/src/main/res/drawable"
+
 cat > "$P/app/src/main/res/drawable/ic_fg.xml" <<'__FIM_13__'
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
     <path android:fillColor="#4FD1C5" android:pathData="M30,72 L30,52 Q54,22 78,52 L78,72 Z"/>
@@ -267,7 +281,9 @@ cat > "$P/app/src/main/res/drawable/ic_fg.xml" <<'__FIM_13__'
     <path android:fillColor="#F6AD55" android:pathData="M50,66 h8 v6 h-8z"/>
 </vector>
 __FIM_13__
+
 mkdir -p "$P/gradle/wrapper"
+
 cat > "$P/gradle/wrapper/gradle-wrapper.properties" <<'__FIM_14__'
 distributionBase=GRADLE_USER_HOME
 distributionPath=wrapper/dists
@@ -275,6 +291,8 @@ distributionUrl=https\://services.gradle.org/distributions/gradle-8.7-bin.zip
 zipStoreBase=GRADLE_USER_HOME
 zipStorePath=wrapper/dists
 __FIM_14__
+
 mkdir -p "$P/app/src/main/assets/www"
 cp "$ROOT/index.html" "$P/app/src/main/assets/www/index.html"
+
 echo "Projeto gerado em $P"
